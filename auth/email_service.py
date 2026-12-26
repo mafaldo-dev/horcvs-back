@@ -25,13 +25,13 @@ def send_verification_email(to_email: str, code: str) -> bool:
         return False
     try:
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = "Confirme seu e-mail — GS Shorts"
+        msg["Subject"] = "Confirme seu e-mail — HORCVS CLIPES"
         msg["From"] = SMTP_FROM
         msg["To"] = to_email
 
         html = f"""
         <div style="font-family:sans-serif;background:#070A0F;color:#E8F0FE;padding:32px;border-radius:12px">
-          <h2 style="color:#00E5FF">GS Shorts</h2>
+          <h2 style="color:#00E5FF">HORCVS CLIPES</h2>
           <p>Seu código de confirmação é:</p>
           <div style="font-size:32px;font-weight:800;letter-spacing:6px;margin:16px 0;color:#00E5FF">{code}</div>
           <p style="color:#5A7296;font-size:13px">Esse código expira em {VERIFICATION_CODE_TTL_MIN} minutos. Se você não pediu isso, ignore este e-mail.</p>
@@ -56,12 +56,12 @@ def send_reset_password_email(to_email: str, code: str) -> bool:
         return False
     try:
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = "Redefinição de senha — GS Shorts"
+        msg["Subject"] = "Redefinição de senha — HORCVS CLIPES"
         msg["From"] = SMTP_FROM
         msg["To"] = to_email
         html = f"""
         <div style="font-family:sans-serif;background:#0A0A0C;color:#F2F6F8;padding:32px;border-radius:12px">
-          <h2 style="color:#F2F6F8">GS Shorts</h2>
+          <h2 style="color:#F2F6F8">HORCVS CLIPES</h2>
           <p>Recebemos um pedido para redefinir sua senha. Use o código abaixo:</p>
           <div style="font-size:32px;font-weight:800;letter-spacing:6px;margin:16px 0;color:#F2F6F8">{code}</div>
           <p style="color:#9AA5AB;font-size:13px">Esse código expira em {VERIFICATION_CODE_TTL_MIN} minutos. Se você não pediu isso, ignore este e-mail — sua senha continua a mesma.</p>
