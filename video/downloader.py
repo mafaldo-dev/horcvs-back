@@ -8,6 +8,7 @@ from typing import Optional
 
 from config import Config, QUALITY_BY_PLAN
 from system.cache import SimpleCache
+from video.platforms import detect_platform, platform_options
 
 import logging
 
@@ -90,6 +91,17 @@ class YouTubeDownloader:
     # ==========================================================
     # UTILITÁRIOS
     # ==========================================================
+
+    def _apply_platform(self, opts: dict, url: str) -> str:
+        platform = detect_platform(url)
+        if not platform:
+            raise ValueError("Link não suportado. Use YouTube, Twitch, Kick ou Zoom.")
+
+        if platform != "youtube":
+            opts.pop("http_headers", None)  # não atrapalha a imitação de navegador
+            opts.update(platform_options(platform))
+
+        return platform
 
     @staticmethod
     def clean_url(url: str) -> str:
@@ -238,6 +250,16 @@ class YouTubeDownloader:
 
             import yt_dlp
 
+            platform = self._apply_platform(ydl_opts, url)
+
+            if platform != "youtube":
+                clean = url.strip()
+                # "<=?" aceita formatos sem altura informada e mantém o limite do plano
+                ydl_opts["format"] = (
+                    f"bestvideo[height<=?{quality}]+bestaudio"
+                    f"/best[height<=?{quality}]"
+                )
+
             cookies_msg = (
                 "com cookies"
                 if self.cookies_available
@@ -326,10 +348,11 @@ class YouTubeDownloader:
                         video_id
                     ),
 
-                    "title": info.get(
-                        "title",
-                        "Sem título"
-                    )[:120],
+                    "title": (info.get(
+                        "title"
+                    ) or
+                        "Sem título")
+                    [:120],
 
                     "description": info.get(
                         "description",
@@ -379,10 +402,8 @@ class YouTubeDownloader:
 
             msg = str(exc)
 
-            if (
-                "Sign in" in msg
-                or "bot" in msg.lower()
-                or "403" in msg
+            if detect_platform(url) == "youtube" and (
+                "Sign in" in msg or "bot" in msg.lower() or "403" in msg
             ):
 
                 hint = (
@@ -432,6 +453,9 @@ class YouTubeDownloader:
                 "no_playlist": True,
                 "skip_download": True,
             })
+            
+            if self._apply_platform(ydl_opts, url) != "youtube":
+                clean = url.strip()
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
 
@@ -449,10 +473,10 @@ class YouTubeDownloader:
                             ""
                         ),
 
-                        "title": info.get(
-                            "title",
-                            "Vídeo"
-                        )[:120],
+                        "title": (info.get(
+                            "title") or
+                              "Vídeo")
+                        [:120],
 
                         "description": info.get(
                             "description",

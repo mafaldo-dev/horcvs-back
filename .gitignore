@@ -2,4 +2,5 @@
 /venv
 horcvs.db
 cookies.txt
-billing
+billingoutputs/
+cookies.txt
