@@ -18,7 +18,11 @@ def platform_options(platform: str, password: str | None = None) -> dict:
     if platform == "youtube":
         return {}  # mantém o que já funciona
 
-    opts = {"format": "bv*+ba/b", "noplaylist": True}
+    opts = {
+        "format": "bv*+ba/b", 
+        "noplaylist": True,
+        "concurrent_fragment_downloads": 8,
+    }
     if platform == "zoom" and password:
         opts["videopassword"] = password
     return opts
