@@ -1,0 +1,5 @@
+.env
+/venv
+horcvs.db
+cookies.txt
+billing
